@@ -1,30 +1,38 @@
 import { ArrowUpRight, FileText, Menu, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useState } from 'react'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Container } from '@/components/ui/Container'
 
 interface NavItem {
+  readonly id: string
   readonly label: string
   readonly href: string
 }
 
 const SECTION_LINKS: readonly NavItem[] = [
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'skills', label: 'Skills', href: '#skills' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
 ]
 
 export interface HeaderProps {
   readonly brandLabel: string
   readonly githubUrl: string | null
   readonly resumeUrl: string | null
+  readonly activeSectionId: string | null
 }
 
-export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
+export function Header({
+  brandLabel,
+  githubUrl,
+  resumeUrl,
+  activeSectionId,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const mobileMenuId = useId()
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -34,6 +42,7 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileMenuOpen(false)
+        toggleButtonRef.current?.focus()
       }
     }
 
@@ -44,11 +53,12 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
   const closeMenu = () => setMobileMenuOpen(false)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-canvas/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-40 border-b border-border bg-canvas">
       <Container>
         <div className="flex h-16 items-center justify-between gap-4">
           <a
             href="#top"
+            onClick={closeMenu}
             className="inline-flex min-h-11 items-center gap-2 font-semibold tracking-tight text-ink-primary transition-colors duration-150 hover:text-accent"
           >
             <span className="font-mono text-xs text-accent" aria-hidden="true">
@@ -61,20 +71,25 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
             aria-label="Primary navigation"
             className="hidden items-center gap-1 md:flex"
           >
-            {SECTION_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface hover:text-ink-primary"
-              >
-                {item.label}
-              </a>
-            ))}
+            {SECTION_LINKS.map((item) => {
+              const isActive = activeSectionId === item.id
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-ink-secondary hover:bg-surface hover:text-ink-primary'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              )
+            })}
 
-            <span
-              className="mx-2 h-4 w-px bg-border"
-              aria-hidden="true"
-            />
+            <span className="mx-2 h-4 w-px bg-border" aria-hidden="true" />
 
             {githubUrl ? (
               <a
@@ -93,7 +108,7 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-1.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface"
+                className="ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-1.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface"
               >
                 <FileText className="size-3.5" aria-hidden="true" />
                 <span>Resume</span>
@@ -102,11 +117,14 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
           </nav>
 
           <button
+            ref={toggleButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls={mobileMenuId}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={
+              mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+            }
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-elevated text-ink-primary transition-colors duration-150 hover:bg-surface md:hidden"
           >
             {mobileMenuOpen ? (
@@ -120,7 +138,7 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
 
       <AnimatePresence initial={false}>
         {mobileMenuOpen ? (
-          <motion.div
+          <m.div
             id={mobileMenuId}
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -130,16 +148,24 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
           >
             <Container className="py-3">
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {SECTION_LINKS.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface hover:text-ink-primary"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+                {SECTION_LINKS.map((item) => {
+                  const isActive = activeSectionId === item.id
+                  return (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMenu}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
+                        isActive
+                          ? 'bg-accent-soft text-accent'
+                          : 'text-ink-secondary hover:bg-surface hover:text-ink-primary'
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  )
+                })}
 
                 {githubUrl || resumeUrl ? (
                   <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-3">
@@ -172,7 +198,7 @@ export function Header({ brandLabel, githubUrl, resumeUrl }: HeaderProps) {
                 ) : null}
               </nav>
             </Container>
-          </motion.div>
+          </m.div>
         ) : null}
       </AnimatePresence>
     </header>

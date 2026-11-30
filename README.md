@@ -1,10 +1,6 @@
 # portfolio-v2
 
-Engineering foundation for a personal software developer portfolio hosted on GitHub Pages.
-
-## Overview
-
-This repository contains the Phase 0 engineering setup and Phase 1 content/information architecture for a static, client-side portfolio built with React, TypeScript, Vite, and Tailwind CSS. Visual design and UI sections will be implemented in subsequent phases.
+Personal software developer portfolio built with React, TypeScript, Vite, and Tailwind CSS for GitHub Pages hosting.
 
 ## Tech Stack
 
@@ -13,76 +9,71 @@ This repository contains the Phase 0 engineering setup and Phase 1 content/infor
 - **Vite** (`8.x`) — Dev server and production bundler
 - **Tailwind CSS** (`4.x` via `@tailwindcss/vite`) — Utility-first styling
 - **Lucide React** — Iconography
-- **Motion** (`motion/react`) — Animation primitives (configured with user reduced-motion respect)
+- **Motion** (`motion/react` with `LazyMotion`) — Reduced-motion-safe UI transitions
 - **Oxlint** — Linting
+- **Vitest + Testing Library + axe-core** — Automated unit, routing, and accessibility tests
 
-## Local Development Setup
+## Local Development
 
 ### Prerequisites
 
 - Node.js `v22+` (verified on `v22.22.0`)
 - npm `10+` (verified on `10.9.4`)
 
-### Installation
+### Setup & Commands
 
 ```bash
 npm install
 ```
 
-### Commands
-
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Start the local Vite development server |
+| `npm run dev` | Start local Vite development server |
 | `npm run typecheck` | Run strict TypeScript project-reference checks (`tsc -b`) |
 | `npm run lint` | Run `oxlint` across the codebase |
-| `npm run build` | Run TypeScript checks and build production static assets to `dist/` |
-| `npm run preview` | Preview the production build locally under the configured base path |
+| `npm run test` | Run automated Vitest unit, routing, gating, and accessibility suites |
+| `npm run build` | Run TypeScript checks and build static production assets to `dist/` |
+| `npm run check` | Run `typecheck`, `lint`, `test`, and `build` sequentially |
+| `npm run preview` | Preview the production build locally under `/portfolio-v2/` |
 
 ## Project Structure
 
 ```text
 portfolio-v2/
-├── docs/
-│   ├── PHASE_1_ARCHITECTURE_STRATEGY.md
-│   └── PORTFOLIO_CONTENT_AUDIT.md
+├── .github/workflows/
+│   └── deploy.yml          # GitHub Actions Pages build & artifact deployment
+├── docs/                   # Internal architecture, audit & verification docs
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── src/
-│   ├── data/
-│   │   ├── experience.ts
-│   │   ├── profile.ts
-│   │   ├── projects.ts
-│   │   ├── seo.ts
-│   │   └── skills.ts
-│   ├── lib/
-│   │   └── content.ts
-│   ├── styles/
-│   │   └── index.css
-│   ├── types/
-│   │   └── portfolio.ts
+│   ├── components/
+│   │   ├── layout/         # Header, Footer, PageShell
+│   │   ├── projects/       # Hash-routed case-study views & NotFound
+│   │   ├── sections/       # Hero, Projects, Experience, Skills, About, Contact
+│   │   └── ui/             # Reusable primitives
+│   ├── data/               # Typed portfolio sources with verification flags
+│   ├── hooks/              # useHashRoute, useActiveSection
+│   ├── lib/                # Public-safe content selectors & SEO/asset helpers
+│   ├── styles/             # Tailwind CSS v4 @theme tokens & base styles
+│   ├── test/               # Vitest setup and test suites
+│   ├── types/              # Strict TypeScript domain & verification types
 │   ├── App.tsx
 │   └── main.tsx
-├── .gitignore
-├── .oxlintrc.json
-├── AGENTS.md
 ├── index.html
 ├── package.json
-├── README.md
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
-## GitHub Pages Hosting Considerations
+## GitHub Pages Deployment
 
-- **Target repository:** `https://github.com/Sumit-Sha-DEV/portfolio-v2`
 - **Expected URL:** `https://sumit-sha-dev.github.io/portfolio-v2/`
-- **Base path:** `vite.config.ts` sets `base` to `/portfolio-v2/` during production builds (`command === 'build'`) and `/` during local development (`npm run dev`).
-- **Overriding `base`:** If the repository name changes or a custom root domain is used, override the path via the `VITE_BASE_PATH` environment variable (for example, `VITE_BASE_PATH=/ npm run build`) or update `DEFAULT_PAGES_BASE_PATH` in `vite.config.ts`.
-- **Static-only constraint:** The application runs completely in the browser with no backend or server-side rendering. Public assets must use `%BASE_URL%` in `index.html`, static imports in `src/`, or `import.meta.env.BASE_URL` in TypeScript.
+- **Deployment mechanism:** Artifact-based GitHub Actions deployment configured in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) using `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4`.
+- **Automated triggers:** Runs `typecheck`, `lint`, `test`, and `build` on every push to `main` before uploading and deploying `dist/`.
+- **Manual deployment:** Trigger from the repository **Actions** tab (`Deploy Portfolio to GitHub Pages` -> **Run workflow**) via `workflow_dispatch`.
+- **Required GitHub setting:** In repository **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions**.
+- **Base path configuration:** `vite.config.ts` defaults production `base` to `/portfolio-v2/` and honors `VITE_BASE_PATH` (provided automatically by `configure-pages` in CI, supporting custom domains without code changes). Hash-based routing (`#/projects/<slug>`) ensures zero 404s on refresh.
 
-## Deployment Status
-
-**Not deployed.** Automated GitHub Actions deployment and live GitHub Pages publishing have not yet been configured in this phase.
+**Deployment Status:** Workflow and static build artifacts are configured and validated locally; live publishing will run once changes are committed/pushed to `main` and GitHub Pages Source is set to **GitHub Actions**.

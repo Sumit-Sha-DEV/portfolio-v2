@@ -1,15 +1,8 @@
-import { ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Code2, Lock } from 'lucide-react'
 import { ActionLink } from '@/components/ui/ActionLink'
 import { Badge } from '@/components/ui/Badge'
-import type { ProjectStatus, PublicProjectCaseStudy } from '@/types/portfolio'
-
-const STATUS_LABELS: Record<ProjectStatus, string> = {
-  production: 'Production',
-  'in-development': 'In Development',
-  internal: 'Internal System',
-  archived: 'Archived',
-  'evaluation-candidate': 'Candidate',
-}
+import { PROJECT_STATUS_LABELS } from '@/lib/content'
+import type { PublicProjectCaseStudy } from '@/types/portfolio'
 
 export interface ProjectCardProps {
   readonly project: PublicProjectCaseStudy
@@ -18,10 +11,17 @@ export interface ProjectCardProps {
 
 export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
   const leadScreenshot = project.screenshots[0]
+  const leadOutcome = project.verifiedOutcomes[0]
+  const keyFeatures = project.featured ? project.majorFeatures.slice(0, 3) : []
   const visibleStack = project.technologyStack.slice(0, 6)
   const remainingStackCount =
     project.technologyStack.length - visibleStack.length
   const isFlagship = project.featured
+  const hasExternalLinks = Boolean(project.liveUrl || project.repositoryUrl)
+  const isRestrictedRepo =
+    !project.repositoryUrl &&
+    (project.repositoryVisibility === 'private' ||
+      project.repositoryVisibility === 'nda')
 
   return (
     <article
@@ -34,13 +34,25 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
       }`}
     >
       {isFlagship && leadScreenshot ? (
-        <div className="border-b border-border bg-surface lg:col-span-6 lg:border-r lg:border-b-0">
-          <img
-            src={leadScreenshot.src}
-            alt={leadScreenshot.alt}
-            loading="lazy"
-            className="aspect-[16/10] h-full w-full object-cover"
-          />
+        <div className="flex flex-col justify-between border-b border-border bg-surface p-4 sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0">
+          <div className="overflow-hidden rounded-md border border-border bg-elevated">
+            <img
+              src={leadScreenshot.src}
+              alt={leadScreenshot.alt}
+              loading="lazy"
+              className="aspect-[16/10] w-full object-cover object-top"
+            />
+          </div>
+          {leadScreenshot.caption || project.screenshots.length > 1 ? (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+              <span>{leadScreenshot.caption ?? leadScreenshot.alt}</span>
+              {project.screenshots.length > 1 ? (
+                <span className="shrink-0 font-mono font-medium text-ink-secondary">
+                  {project.screenshots.length} screenshots
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -51,17 +63,26 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
       >
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <Badge variant={project.projectStatus === 'production' ? 'status' : 'default'}>
-              {STATUS_LABELS[project.projectStatus]}
-            </Badge>
-            {project.role ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {isFlagship ? (
+                <Badge variant="accent">Featured Project</Badge>
+              ) : null}
+              <Badge
+                variant={
+                  project.projectStatus === 'production' ? 'status' : 'default'
+                }
+              >
+                {PROJECT_STATUS_LABELS[project.projectStatus]}
+              </Badge>
+            </div>
+            {project.category || project.role ? (
               <span className="font-mono text-xs text-ink-muted">
-                {project.role}
+                {project.category ?? project.role}
               </span>
             ) : null}
           </div>
 
-          <h3 className="text-xl font-semibold tracking-tight text-ink-primary">
+          <h3 className="text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl">
             {project.name}
           </h3>
 
@@ -80,12 +101,41 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
             </div>
           ) : null}
 
+          {keyFeatures.length > 0 ? (
+            <ul
+              aria-label={`${project.name} key capabilities`}
+              className="mt-4 space-y-1.5"
+            >
+              {keyFeatures.map((feature) => (
+                <li
+                  key={feature}
+                  className="flex items-start gap-2 text-sm text-ink-secondary"
+                >
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           {project.architecture ? (
             <p className="mt-4 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
               <span className="font-mono font-medium text-ink-primary">
                 Architecture:{' '}
               </span>
               {project.architecture}
+            </p>
+          ) : null}
+
+          {isFlagship && leadOutcome ? (
+            <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+              <span className="font-mono font-medium text-success">
+                Verified outcome:{' '}
+              </span>
+              {leadOutcome}
             </p>
           ) : null}
 
@@ -96,7 +146,9 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
             >
               {visibleStack.map((tech) => (
                 <li key={tech}>
-                  <Badge>{tech}</Badge>
+                  <Badge variant={isFlagship ? 'core' : 'default'}>
+                    {tech}
+                  </Badge>
                 </li>
               ))}
               {remainingStackCount > 0 ? (
@@ -108,27 +160,58 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
           ) : null}
         </div>
 
-        {caseStudyHref || project.liveUrl || project.repositoryUrl ? (
-          <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
-            {caseStudyHref ? (
-              <ActionLink href={caseStudyHref} variant="primary">
-                <span>Read Case Study</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </ActionLink>
-            ) : null}
+        {caseStudyHref || hasExternalLinks || isRestrictedRepo ? (
+          <div className="mt-6 space-y-2.5 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {project.liveUrl ? (
+                <ActionLink
+                  href={project.liveUrl}
+                  variant="primary"
+                  external
+                  ariaLabel={`Open ${project.name} live project in a new tab`}
+                >
+                  <span>Live Project</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </ActionLink>
+              ) : null}
 
-            {project.liveUrl ? (
-              <ActionLink href={project.liveUrl} variant="secondary" external>
-                <span>Live Site</span>
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </ActionLink>
-            ) : null}
+              {project.repositoryUrl ? (
+                <ActionLink
+                  href={project.repositoryUrl}
+                  variant={project.liveUrl ? 'secondary' : 'primary'}
+                  external
+                  ariaLabel={`Open ${project.name} GitHub repository in a new tab`}
+                >
+                  <Code2 className="size-4" aria-hidden="true" />
+                  <span>GitHub Repository</span>
+                </ActionLink>
+              ) : isRestrictedRepo ? (
+                <span className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs text-ink-muted">
+                  <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {project.repositoryVisibility === 'nda'
+                      ? 'Source Under NDA'
+                      : 'Private Repository'}
+                  </span>
+                </span>
+              ) : null}
 
-            {project.repositoryUrl ? (
-              <ActionLink href={project.repositoryUrl} variant="ghost" external>
-                <Code2 className="size-4" aria-hidden="true" />
-                <span>Repository</span>
-              </ActionLink>
+              {caseStudyHref ? (
+                <ActionLink
+                  href={caseStudyHref}
+                  variant={hasExternalLinks ? 'ghost' : 'primary'}
+                  ariaLabel={`Read ${project.name} case study`}
+                >
+                  <span>Read Case Study</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </ActionLink>
+              ) : null}
+            </div>
+
+            {project.repositoryUrl && project.repositoryDisclosure ? (
+              <p className="text-xs leading-relaxed text-ink-muted">
+                {project.repositoryDisclosure}
+              </p>
             ) : null}
           </div>
         ) : null}

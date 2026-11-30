@@ -13,12 +13,28 @@ export function SkillsSection({ skillGroups }: SkillsSectionProps) {
 
   return (
     <Section id="skills" labelledBy="skills-heading" tone="surface">
-      <SectionHeader
-        headingId="skills-heading"
-        eyebrow="Technical Stack"
-        title="Skills & Tooling"
-        description="Core engineering technologies grouped by domain, prioritizing frontend, backend API, and persistence tools used in web application delivery."
-      />
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <SectionHeader
+          headingId="skills-heading"
+          eyebrow="Technical Stack"
+          title="Skills & Tooling"
+          description="Engineering technologies grouped by domain, prioritizing frontend, backend API, and persistence tools used in web application delivery."
+        />
+
+        <div
+          aria-label="Skill tier legend"
+          className="mb-10 flex flex-wrap items-center gap-3 text-xs text-ink-muted md:mb-12"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Badge variant="core">Core</Badge>
+            <span>Primary stack</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Badge variant="default">Ecosystem</Badge>
+            <span>Supporting tools</span>
+          </span>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {skillGroups.map((group) => (

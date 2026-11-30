@@ -4,6 +4,7 @@ import type {
   ExperienceSource,
   ProfileSource,
   ProjectCaseStudySource,
+  ProjectStatus,
   PublicContact,
   PublicEducation,
   PublicExperience,
@@ -18,6 +19,14 @@ import type {
   Verifiable,
 } from '@/types/portfolio'
 
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  production: 'Production',
+  'in-development': 'In Development',
+  internal: 'Internal System',
+  archived: 'Archived',
+  'evaluation-candidate': 'Candidate',
+}
+
 /**
  * Resolves a file located under `public/` against Vite's configured `BASE_URL`
  * so assets work under GitHub Pages subpath hosting (e.g. `/portfolio-v2/`).
@@ -28,6 +37,24 @@ export function resolvePublicAsset(relativePath: string): string {
     : `${import.meta.env.BASE_URL}/`
   const normalizedPath = relativePath.replace(/^\/+/, '')
   return `${normalizedBase}${normalizedPath}`
+}
+
+export function sanitizeExternalUrl(rawUrl: string | null): string | null {
+  if (!rawUrl) {
+    return null
+  }
+  const trimmed = rawUrl.trim()
+  if (!trimmed) {
+    return null
+  }
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+      ? parsed.toString()
+      : null
+  } catch {
+    return null
+  }
 }
 
 export function isConfirmed<T>(field: Verifiable<T> | undefined): field is Verifiable<T> {
@@ -117,41 +144,56 @@ export function toPublicProjects(
 ): readonly PublicProjectCaseStudy[] {
   return entries
     .filter((entry) => entry.publishable && entry.shortDescription.status === 'confirmed')
-    .map((entry) => ({
-      id: entry.id,
-      slug: entry.slug,
-      name: entry.name,
-      shortDescription: entry.shortDescription.value,
-      problem: pickConfirmed(entry.problem),
-      targetUsers: pickConfirmed(entry.targetUsers),
-      solution: pickConfirmed(entry.solution),
-      role: pickConfirmed(entry.role),
-      timeline: pickConfirmed(entry.timeline),
-      technologyStack: pickConfirmedList(entry.technologyStack),
-      architecture: pickConfirmed(entry.architecture),
-      majorFeatures: pickConfirmedList(entry.majorFeatures),
-      engineeringDecisions: pickConfirmedList(entry.engineeringDecisions),
-      technicalChallenges: pickConfirmedList(entry.technicalChallenges),
-      screenshots: entry.screenshots
-        .filter((shot) => shot.status === 'confirmed')
-        .map((shot) => ({
-          src: resolvePublicAsset(shot.path),
-          alt: shot.alt,
-          ...(shot.caption !== undefined ? { caption: shot.caption } : {}),
-        })),
-      liveUrl: pickConfirmed(entry.liveUrl),
-      repositoryUrl: pickConfirmed(entry.repositoryUrl),
-      verifiedOutcomes: pickConfirmedList(entry.verifiedOutcomes),
-      metrics: entry.metrics
-        .filter((metric) => metric.status === 'confirmed')
-        .map((metric) => ({
-          label: metric.label,
-          value: metric.value,
-        })),
-      disclosureLimitations: pickConfirmed(entry.disclosureLimitations),
-      projectStatus: entry.projectStatus,
-      featured: entry.featured,
-    }))
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .map((entry) => {
+      const visibility = pickConfirmed(entry.repositoryVisibility)
+      const isRestrictedRepo = visibility === 'private' || visibility === 'nda'
+
+      return {
+        id: entry.id,
+        slug: entry.slug,
+        name: entry.name,
+        category: pickConfirmed(entry.category),
+        shortDescription: entry.shortDescription.value,
+        overview: pickConfirmed(entry.overview),
+        problem: pickConfirmed(entry.problem),
+        targetUsers: pickConfirmed(entry.targetUsers),
+        solution: pickConfirmed(entry.solution),
+        role: pickConfirmed(entry.role),
+        timeline: pickConfirmed(entry.timeline),
+        technologyStack: pickConfirmedList(entry.technologyStack),
+        architecture: pickConfirmed(entry.architecture),
+        architectureLayers: entry.architectureLayers
+          ? pickConfirmedList(entry.architectureLayers)
+          : [],
+        majorFeatures: pickConfirmedList(entry.majorFeatures),
+        engineeringDecisions: pickConfirmedList(entry.engineeringDecisions),
+        technicalChallenges: pickConfirmedList(entry.technicalChallenges),
+        screenshots: entry.screenshots
+          .filter((shot) => shot.status === 'confirmed' && shot.path.trim().length > 0)
+          .map((shot) => ({
+            src: resolvePublicAsset(shot.path),
+            alt: shot.alt,
+            ...(shot.caption !== undefined ? { caption: shot.caption } : {}),
+          })),
+        liveUrl: sanitizeExternalUrl(pickConfirmed(entry.liveUrl)),
+        repositoryUrl: isRestrictedRepo
+          ? null
+          : sanitizeExternalUrl(pickConfirmed(entry.repositoryUrl)),
+        repositoryVisibility: visibility,
+        repositoryDisclosure: pickConfirmed(entry.repositoryDisclosure),
+        verifiedOutcomes: pickConfirmedList(entry.verifiedOutcomes),
+        metrics: entry.metrics
+          .filter((metric) => metric.status === 'confirmed')
+          .map((metric) => ({
+            label: metric.label,
+            value: metric.value,
+          })),
+        disclosureLimitations: pickConfirmed(entry.disclosureLimitations),
+        projectStatus: entry.projectStatus,
+        featured: entry.featured,
+      }
+    })
 }
 
 export function toPublicSocialProfiles(
@@ -200,4 +242,44 @@ export function toPublicSeoConfig(config: SeoConfig): PublicSeoConfig {
       card: config.twitter.card,
     },
   }
+}
+
+export function applyDocumentMetadata(
+  title: string,
+  description: string,
+): void {
+  document.title = title
+  const metaDescription = document.querySelector('meta[name="description"]')
+  if (metaDescription) {
+    metaDescription.setAttribute('content', description)
+  }
+}
+
+export function getRelatedProjects(
+  projects: readonly PublicProjectCaseStudy[],
+  currentSlug: string,
+  limit = 2,
+): readonly PublicProjectCaseStudy[] {
+  const current = projects.find((project) => project.slug === currentSlug)
+  const candidates = projects.filter((project) => project.slug !== currentSlug)
+
+  if (!current || candidates.length <= 1) {
+    return candidates.slice(0, limit)
+  }
+
+  const currentStack = new Set(
+    current.technologyStack.map((tech) => tech.toLowerCase()),
+  )
+
+  return [...candidates]
+    .sort((a, b) => {
+      const aOverlap = a.technologyStack.filter((tech) =>
+        currentStack.has(tech.toLowerCase()),
+      ).length
+      const bOverlap = b.technologyStack.filter((tech) =>
+        currentStack.has(tech.toLowerCase()),
+      ).length
+      return bOverlap - aOverlap
+    })
+    .slice(0, limit)
 }

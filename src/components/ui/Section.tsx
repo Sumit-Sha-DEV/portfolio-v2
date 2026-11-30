@@ -24,8 +24,9 @@ export function Section({
   return (
     <section
       id={id}
+      tabIndex={-1}
       aria-labelledby={labelledBy}
-      className={`py-16 md:py-20 lg:py-24 ${surfaceClass} ${className}`.trim()}
+      className={`py-16 outline-none md:py-20 lg:py-24 ${surfaceClass} ${className}`.trim()}
     >
       <Container>{children}</Container>
     </section>
@@ -46,7 +47,7 @@ export function SectionHeader({
   description,
 }: SectionHeaderProps) {
   return (
-    <header className="mb-10 max-w-2xl md:mb-12">
+    <div className="mb-10 max-w-2xl md:mb-12">
       {eyebrow ? (
         <p className="mb-2 font-mono text-xs font-medium uppercase tracking-wider text-accent">
           {eyebrow}
@@ -63,6 +64,6 @@ export function SectionHeader({
           {description}
         </p>
       ) : null}
-    </header>
+    </div>
   )
 }

@@ -17,6 +17,6 @@ export const seoConfig: SeoConfig = {
     },
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
   },
 }

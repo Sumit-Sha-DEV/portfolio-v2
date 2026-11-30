@@ -8,6 +8,7 @@ export interface PageShellProps {
   readonly socialProfiles: readonly PublicSocialProfile[]
   readonly resumeUrl: string | null
   readonly email: string | null
+  readonly activeSectionId: string | null
   readonly children: ReactNode
 }
 
@@ -16,6 +17,7 @@ export function PageShell({
   socialProfiles,
   resumeUrl,
   email,
+  activeSectionId,
   children,
 }: PageShellProps) {
   const githubProfile = socialProfiles.find((item) => item.id === 'github')
@@ -33,9 +35,10 @@ export function PageShell({
         brandLabel={brandLabel}
         githubUrl={githubProfile?.url ?? null}
         resumeUrl={resumeUrl}
+        activeSectionId={activeSectionId}
       />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
 

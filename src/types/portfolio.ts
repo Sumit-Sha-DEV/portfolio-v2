@@ -93,15 +93,26 @@ export type ProjectStatus =
   | 'archived'
   | 'evaluation-candidate'
 
+export type RepositoryVisibility = 'public' | 'private' | 'nda'
+
 export interface EngineeringDecision {
   readonly decision: string
+  readonly context?: string
   readonly rationale: string
   readonly tradeoff?: string
 }
 
 export interface ChallengeResolution {
   readonly challenge: string
+  readonly approach?: string
   readonly solution: string
+  readonly outcome?: string
+}
+
+export interface ArchitectureLayer {
+  readonly layer: string
+  readonly summary: string
+  readonly components?: readonly string[]
 }
 
 export interface ProjectScreenshot {
@@ -121,7 +132,9 @@ export interface ProjectCaseStudySource {
   readonly id: string
   readonly slug: string
   readonly name: string
+  readonly category?: Verifiable<string>
   readonly shortDescription: Verifiable<string>
+  readonly overview?: Verifiable<string>
   readonly problem?: Verifiable<string>
   readonly targetUsers?: Verifiable<string>
   readonly solution?: Verifiable<string>
@@ -129,12 +142,15 @@ export interface ProjectCaseStudySource {
   readonly timeline?: Verifiable<string>
   readonly technologyStack: readonly Verifiable<string>[]
   readonly architecture?: Verifiable<string>
+  readonly architectureLayers?: readonly Verifiable<ArchitectureLayer>[]
   readonly majorFeatures: readonly Verifiable<string>[]
   readonly engineeringDecisions: readonly Verifiable<EngineeringDecision>[]
   readonly technicalChallenges: readonly Verifiable<ChallengeResolution>[]
   readonly screenshots: readonly ProjectScreenshot[]
   readonly liveUrl?: Verifiable<string>
   readonly repositoryUrl?: Verifiable<string>
+  readonly repositoryVisibility?: Verifiable<RepositoryVisibility>
+  readonly repositoryDisclosure?: Verifiable<string>
   readonly verifiedOutcomes: readonly Verifiable<string>[]
   readonly metrics: readonly ProjectMetric[]
   readonly disclosureLimitations?: Verifiable<string>
@@ -224,7 +240,9 @@ export interface PublicProjectCaseStudy {
   readonly id: string
   readonly slug: string
   readonly name: string
+  readonly category: string | null
   readonly shortDescription: string
+  readonly overview: string | null
   readonly problem: string | null
   readonly targetUsers: string | null
   readonly solution: string | null
@@ -232,6 +250,7 @@ export interface PublicProjectCaseStudy {
   readonly timeline: string | null
   readonly technologyStack: readonly string[]
   readonly architecture: string | null
+  readonly architectureLayers: readonly ArchitectureLayer[]
   readonly majorFeatures: readonly string[]
   readonly engineeringDecisions: readonly EngineeringDecision[]
   readonly technicalChallenges: readonly ChallengeResolution[]
@@ -242,6 +261,8 @@ export interface PublicProjectCaseStudy {
   }[]
   readonly liveUrl: string | null
   readonly repositoryUrl: string | null
+  readonly repositoryVisibility: RepositoryVisibility | null
+  readonly repositoryDisclosure: string | null
   readonly verifiedOutcomes: readonly string[]
   readonly metrics: readonly {
     readonly label: string

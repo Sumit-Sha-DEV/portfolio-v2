@@ -48,7 +48,7 @@ export function HeroSection({
 
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
             {profile.summary ??
-              'Building maintainable, production-oriented web applications across React, Next.js, TypeScript, and Node.js—connecting clean frontend architecture with reliable backend APIs and data workflows.'}
+              'Full Stack Developer focused on React, Next.js, TypeScript, and Node.js—building web applications, real-estate technology, and business-oriented software systems.'}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">

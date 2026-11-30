@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check, Copy, FileText, Mail } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ActionButton, ActionLink } from '@/components/ui/ActionLink'
 import { Section, SectionHeader } from '@/components/ui/Section'
 import type { PublicContact, PublicSocialProfile } from '@/types/portfolio'
@@ -14,6 +14,15 @@ export function ContactSection({
   socialProfiles,
 }: ContactSectionProps) {
   const [copied, setCopied] = useState(false)
+  const resetTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current)
+      }
+    }
+  }, [])
 
   const handleCopyEmail = async () => {
     if (!contact.email || !navigator.clipboard) {
@@ -23,7 +32,13 @@ export function ContactSection({
     try {
       await navigator.clipboard.writeText(contact.email)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current)
+      }
+      resetTimerRef.current = window.setTimeout(() => {
+        setCopied(false)
+        resetTimerRef.current = null
+      }, 2000)
     } catch {
       setCopied(false)
     }
@@ -93,13 +108,6 @@ export function ContactSection({
         <span className="sr-only" aria-live="polite">
           {copied ? 'Email address copied to clipboard.' : ''}
         </span>
-
-        {!contact.email ? (
-          <p className="mt-4 text-xs text-ink-muted">
-            Direct email and LinkedIn links will appear here once verified in
-            the portfolio content configuration.
-          </p>
-        ) : null}
       </div>
     </Section>
   )
