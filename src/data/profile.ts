@@ -1,17 +1,17 @@
-import type {
-  ContactSource,
-  EducationSource,
-  ProfileSource,
-  SocialProfileSource,
-} from '@/types/portfolio'
+import type { EducationSource, ProfileSource } from '@/types/portfolio'
 
+/**
+ * Core developer profile source.
+ * Promote fields to `status: 'confirmed'` only after user verification
+ * (see `docs/PHASE_6_VERIFICATION_CHECKLIST.md`).
+ */
 export const profileSource: ProfileSource = {
   displayName: {
     value: '',
     status: 'not-provided',
   },
   primaryTitle: 'Full Stack Developer',
-  secondaryPositioning: 'React, Next.js, TypeScript & Node.js Engineer',
+  secondaryPositioning: 'React · Next.js · TypeScript · Node.js',
   targetRoles: [
     'Full Stack Developer',
     'React Developer',
@@ -43,35 +43,10 @@ export const educationSources: readonly EducationSource[] = [
       value: '',
       status: 'not-provided',
     },
+    period: {
+      value: { start: '', end: '' },
+      status: 'not-provided',
+    },
     status: 'confirmed',
   },
 ]
-
-export const socialProfileSources: readonly SocialProfileSource[] = [
-  {
-    id: 'github',
-    label: 'GitHub',
-    url: 'https://github.com/Sumit-Sha-DEV',
-    handle: 'Sumit-Sha-DEV',
-    status: 'confirmed',
-  },
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    url: '',
-    status: 'not-provided',
-  },
-]
-
-export const contactSource: ContactSource = {
-  email: {
-    value: '',
-    status: 'not-provided',
-  },
-  resumeUrl: {
-    value: '',
-    status: 'not-provided',
-  },
-  inquiryNote:
-    'Open to remote Full Stack, React, Next.js, and TypeScript software engineering roles.',
-}

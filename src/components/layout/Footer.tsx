@@ -1,5 +1,6 @@
-import { ArrowUp, ArrowUpRight } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
+import { SocialLinks } from '@/components/ui/SocialLinks'
 import type { PublicSocialProfile } from '@/types/portfolio'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -22,18 +23,7 @@ export function Footer({ brandLabel, socialProfiles, email }: FooterProps) {
           </p>
 
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            {socialProfiles.map((profile) => (
-              <a
-                key={profile.id}
-                href={profile.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 text-ink-secondary transition-colors duration-150 hover:text-ink-primary"
-              >
-                <span>{profile.label}</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            ))}
+            <SocialLinks profiles={socialProfiles} variant="inline" />
 
             {email ? (
               <a

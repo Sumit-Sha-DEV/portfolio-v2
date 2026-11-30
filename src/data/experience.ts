@@ -16,6 +16,14 @@ export const experienceSources: readonly ExperienceSource[] = [
       value: '',
       status: 'not-provided',
     },
+    period: {
+      value: { start: '', end: '' },
+      status: 'not-provided',
+    },
+    location: {
+      value: '',
+      status: 'not-provided',
+    },
     summary: {
       value: '',
       status: 'not-provided',

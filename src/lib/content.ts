@@ -201,18 +201,43 @@ export function toPublicSocialProfiles(
 ): readonly PublicSocialProfile[] {
   return profiles
     .filter((profile) => profile.status === 'confirmed')
-    .map((profile) => ({
-      id: profile.id,
-      label: profile.label,
-      url: profile.url,
-      ...(profile.handle !== undefined ? { handle: profile.handle } : {}),
-    }))
+    .map((profile) => {
+      const safeUrl = sanitizeExternalUrl(profile.url)
+      if (!safeUrl) {
+        return null
+      }
+      return {
+        id: profile.id,
+        label: profile.label,
+        url: safeUrl,
+        ...(profile.handle !== undefined ? { handle: profile.handle } : {}),
+      }
+    })
+    .filter((profile): profile is PublicSocialProfile => profile !== null)
+}
+
+export function resolveResumeHref(rawValue: string | null): string | null {
+  if (!rawValue) {
+    return null
+  }
+  const trimmed = rawValue.trim()
+  if (!trimmed || trimmed.includes('..')) {
+    return null
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return sanitizeExternalUrl(trimmed)
+  }
+  const normalized = trimmed.replace(/^\/+/, '')
+  if (/^[a-zA-Z0-9/_.-]+\.pdf$/i.test(normalized)) {
+    return resolvePublicAsset(normalized)
+  }
+  return null
 }
 
 export function toPublicContact(source: ContactSource): PublicContact {
   return {
     email: pickConfirmed(source.email),
-    resumeUrl: pickConfirmed(source.resumeUrl),
+    resumeUrl: resolveResumeHref(pickConfirmed(source.resumeUrl)),
     inquiryNote: source.inquiryNote,
   }
 }
@@ -249,9 +274,20 @@ export function applyDocumentMetadata(
   description: string,
 ): void {
   document.title = title
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content', description)
+
+  const metaSelectors: ReadonlyArray<readonly [string, string]> = [
+    ['meta[name="description"]', description],
+    ['meta[property="og:title"]', title],
+    ['meta[property="og:description"]', description],
+    ['meta[name="twitter:title"]', title],
+    ['meta[name="twitter:description"]', description],
+  ]
+
+  for (const [selector, content] of metaSelectors) {
+    const element = document.querySelector(selector)
+    if (element) {
+      element.setAttribute('content', content)
+    }
   }
 }
 

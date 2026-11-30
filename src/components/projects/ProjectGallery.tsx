@@ -1,3 +1,4 @@
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 
 export interface GalleryImage {
@@ -18,6 +19,7 @@ export function ProjectGallery({
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [failedSrcs, setFailedSrcs] = useState<readonly string[]>([])
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const prefersReducedMotion = useReducedMotion()
 
   const visibleScreenshots = screenshots.filter(
     (shot) => !failedSrcs.includes(shot.src),
@@ -70,14 +72,22 @@ export function ProjectGallery({
 
   return (
     <div className="space-y-4">
-      <figure className="overflow-hidden rounded-lg border border-border bg-elevated">
-        <img
-          src={activeShot.src}
-          alt={activeShot.alt}
-          loading="lazy"
-          onError={() => handleImageError(activeShot.src)}
-          className="aspect-[16/10] w-full object-cover object-top"
-        />
+      <figure className="overflow-hidden rounded-lg border border-border bg-elevated shadow-xs">
+        <AnimatePresence mode="wait" initial={false}>
+          <m.img
+            key={activeShot.src}
+            src={activeShot.src}
+            alt={activeShot.alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => handleImageError(activeShot.src)}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="aspect-[16/10] w-full object-cover object-top"
+          />
+        </AnimatePresence>
         {activeShot.caption || visibleScreenshots.length > 1 ? (
           <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs leading-relaxed text-ink-muted">
             <span>{activeShot.caption ?? activeShot.alt}</span>

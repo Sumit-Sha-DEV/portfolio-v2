@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { experienceSources } from '@/data/experience'
 import {
-  contactSource,
   educationSources,
   profileSource,
-  socialProfileSources,
 } from '@/data/profile'
 import { projectSources } from '@/data/projects'
 import { seoConfig } from '@/data/seo'
 import { skillGroups } from '@/data/skills'
+import { contactSource, socialProfileSources } from '@/data/social'
 import {
   getRelatedProjects,
   isConfirmed,
@@ -82,16 +81,25 @@ describe('verification gating and public content selectors', () => {
     expect(publicEducation[0]?.institution).toBeNull()
   })
 
-  it('filters homepage skills separately from secondary operational items', () => {
+  it('filters homepage skills cleanly into domain groups separate from secondary operational items', () => {
     const homepageGroups = toPublicSkillGroups(skillGroups, {
       homepageOnly: true,
     })
+    expect(homepageGroups.map((group) => group.id)).toEqual([
+      'frontend',
+      'backend',
+      'database-storage',
+      'workflow-tooling',
+    ])
+
     const allSkillNames = homepageGroups.flatMap((group) =>
       group.items.map((item) => item.name),
     )
 
     expect(allSkillNames).toContain('React')
     expect(allSkillNames).toContain('TypeScript')
+    expect(allSkillNames).toContain('Node.js')
+    expect(allSkillNames).toContain('MongoDB')
     expect(allSkillNames).not.toContain('Google Apps Script')
     expect(allSkillNames).not.toContain('CRM Development')
   })

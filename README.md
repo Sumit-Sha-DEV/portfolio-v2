@@ -75,5 +75,16 @@ portfolio-v2/
 - **Manual deployment:** Trigger from the repository **Actions** tab (`Deploy Portfolio to GitHub Pages` -> **Run workflow**) via `workflow_dispatch`.
 - **Required GitHub setting:** In repository **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions**.
 - **Base path configuration:** `vite.config.ts` defaults production `base` to `/portfolio-v2/` and honors `VITE_BASE_PATH` (provided automatically by `configure-pages` in CI, supporting custom domains without code changes). Hash-based routing (`#/projects/<slug>`) ensures zero 404s on refresh.
+- **Contact form (Formspree) & Social / Resume configuration:**
+  - Social links (`GitHub`, `LinkedIn`, `Instagram`, `Facebook`), email, and resume PDF links are configured centrally in `src/data/social.ts` (unconfirmed or empty entries stay hidden automatically).
+  - For a downloadable PDF resume, place the verified PDF at `public/resume.pdf`, set `contactSource.resumeUrl.value` to `'resume.pdf'` (or a verified `https://` URL), and set `status: 'confirmed'`.
+  - **Formspree static form setup:**
+    1. Create a free Formspree account and create a new form targeting your inbox.
+    2. Copy your public endpoint URL (`https://formspree.io/f/<yourFormId>`).
+    3. Locally: copy `.env.example` to `.env.local` (git-ignored) and set `VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/<yourFormId>`.
+    4. GitHub Actions production build: add `VITE_FORMSPREE_ENDPOINT` under repository **Settings -> Secrets and variables -> Actions -> Variables**.
+    5. Redeploy by pushing to `main` or running **Deploy Portfolio to GitHub Pages -> Run workflow**.
+    6. Test a real submission from the deployed site and confirm the email arrives in your Formspree-linked inbox.
+    7. Verify both **success** (green confirmation banner + reset form) and **failure/validation** states (invalid fields focus with alerts; network/4xx responses display actionable error notices, while `_gotcha` filters automated bot input).
 
-**Deployment Status:** Workflow and static build artifacts are configured and validated locally; live publishing will run once changes are committed/pushed to `main` and GitHub Pages Source is set to **GitHub Actions**.
+**Deployment Status:** Workflow and static build artifacts are configured and validated locally; live publishing runs via GitHub Actions on push to `main` once GitHub Pages Source is set to **GitHub Actions**.

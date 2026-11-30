@@ -1,4 +1,10 @@
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
+import {
+  AnimatePresence,
+  domAnimation,
+  LazyMotion,
+  m,
+  MotionConfig,
+} from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { PageShell } from '@/components/layout/PageShell'
 import { CaseStudyNotFound } from '@/components/projects/CaseStudyNotFound'
@@ -10,15 +16,11 @@ import { HeroSection } from '@/components/sections/HeroSection'
 import { ProjectsSection } from '@/components/sections/ProjectsSection'
 import { SkillsSection } from '@/components/sections/SkillsSection'
 import { experienceSources } from '@/data/experience'
-import {
-  contactSource,
-  educationSources,
-  profileSource,
-  socialProfileSources,
-} from '@/data/profile'
+import { educationSources, profileSource } from '@/data/profile'
 import { projectSources } from '@/data/projects'
 import { seoConfig } from '@/data/seo'
 import { skillGroups } from '@/data/skills'
+import { contactSource, socialProfileSources } from '@/data/social'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useHashRoute } from '@/hooks/useHashRoute'
 import {
@@ -46,6 +48,7 @@ const publicSkillGroups = toPublicSkillGroups(skillGroups, {
   homepageOnly: true,
 })
 const projects = toPublicProjects(projectSources)
+const flagshipProject = projects.find((project) => project.featured) ?? null
 const experience = toPublicExperienceList(experienceSources)
 const education = toPublicEducationList(educationSources)
 const socialProfiles = toPublicSocialProfiles(socialProfileSources)
@@ -77,6 +80,12 @@ export function App() {
 
   const currentView: 'home' | 'detail' =
     route.kind === 'home' ? 'home' : 'detail'
+
+  const viewKey = activeProject
+    ? `project-${activeProject.slug}`
+    : isNotFoundView
+      ? 'not-found'
+      : 'home'
 
   const activeSectionId = useActiveSection(
     HOMEPAGE_SECTION_IDS,
@@ -139,32 +148,55 @@ export function App() {
           email={contact.email}
           activeSectionId={activeSectionId}
         >
-          {activeProject ? (
-            <ProjectCaseStudyPage
-              key={activeProject.slug}
-              project={activeProject}
-              relatedProjects={getRelatedProjects(projects, activeProject.slug)}
-            />
-          ) : isNotFoundView ? (
-            <CaseStudyNotFound hasPublishableProjects={projects.length > 0} />
-          ) : (
-            <>
-              <HeroSection
-                profile={profile}
-                coreTechnologies={coreTechnologies}
-                githubUrl={githubUrl}
-                resumeUrl={contact.resumeUrl}
-              />
-              <ProjectsSection projects={projects} githubUrl={githubUrl} />
-              <ExperienceSection experience={experience} />
-              <SkillsSection skillGroups={publicSkillGroups} />
-              <AboutSection profile={profile} education={education} />
-              <ContactSection
-                contact={contact}
-                socialProfiles={socialProfiles}
-              />
-            </>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={viewKey}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+            >
+              {activeProject ? (
+                <ProjectCaseStudyPage
+                  key={activeProject.slug}
+                  project={activeProject}
+                  relatedProjects={getRelatedProjects(
+                    projects,
+                    activeProject.slug,
+                  )}
+                />
+              ) : isNotFoundView ? (
+                <CaseStudyNotFound
+                  hasPublishableProjects={projects.length > 0}
+                />
+              ) : (
+                <>
+                  <HeroSection
+                    profile={profile}
+                    coreTechnologies={coreTechnologies}
+                    socialProfiles={socialProfiles}
+                    resumeUrl={contact.resumeUrl}
+                    education={education}
+                    flagshipProject={flagshipProject}
+                  />
+                  <ProjectsSection
+                    projects={projects}
+                    githubUrl={githubUrl}
+                  />
+                  <ExperienceSection
+                    experience={experience}
+                    flagshipProjectSlug={flagshipProject?.slug ?? null}
+                  />
+                  <SkillsSection skillGroups={publicSkillGroups} />
+                  <AboutSection profile={profile} education={education} />
+                  <ContactSection
+                    contact={contact}
+                    socialProfiles={socialProfiles}
+                  />
+                </>
+              )}
+            </m.div>
+          </AnimatePresence>
         </PageShell>
       </MotionConfig>
     </LazyMotion>

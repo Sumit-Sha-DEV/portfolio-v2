@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Check, Code2, Lock } from 'lucide-react'
+import { m, useReducedMotion } from 'motion/react'
 import { ActionLink } from '@/components/ui/ActionLink'
 import { Badge } from '@/components/ui/Badge'
 import { PROJECT_STATUS_LABELS } from '@/lib/content'
@@ -16,6 +17,7 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
   const visibleStack = project.technologyStack.slice(0, 6)
   const remainingStackCount =
     project.technologyStack.length - visibleStack.length
+  const prefersReducedMotion = useReducedMotion()
   const isFlagship = project.featured
   const hasExternalLinks = Boolean(project.liveUrl || project.repositoryUrl)
   const isRestrictedRepo =
@@ -24,8 +26,10 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
       project.repositoryVisibility === 'nda')
 
   return (
-    <article
-      className={`rounded-lg border border-border bg-elevated transition-colors duration-150 hover:border-border-strong ${
+    <m.article
+      whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      className={`group rounded-lg border border-border bg-elevated shadow-xs transition-all duration-150 hover:border-border-strong hover:shadow-md ${
         isFlagship && leadScreenshot
           ? 'grid grid-cols-1 overflow-hidden lg:col-span-2 lg:grid-cols-12'
           : isFlagship
@@ -34,13 +38,14 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
       }`}
     >
       {isFlagship && leadScreenshot ? (
-        <div className="flex flex-col justify-between border-b border-border bg-surface p-4 sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0">
+        <div className="flex min-w-0 flex-col justify-between border-b border-border bg-surface p-4 sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0">
           <div className="overflow-hidden rounded-md border border-border bg-elevated">
             <img
               src={leadScreenshot.src}
               alt={leadScreenshot.alt}
-              loading="lazy"
-              className="aspect-[16/10] w-full object-cover object-top"
+              loading="eager"
+              decoding="async"
+              className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.015]"
             />
           </div>
           {leadScreenshot.caption || project.screenshots.length > 1 ? (
@@ -57,7 +62,7 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
       ) : null}
 
       <div
-        className={`flex flex-col justify-between ${
+        className={`flex min-w-0 flex-col justify-between ${
           isFlagship && leadScreenshot ? 'p-6 sm:p-8 lg:col-span-6' : 'h-full'
         }`}
       >
@@ -96,6 +101,7 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
                 src={leadScreenshot.src}
                 alt={leadScreenshot.alt}
                 loading="lazy"
+                decoding="async"
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>
@@ -216,6 +222,6 @@ export function ProjectCard({ project, caseStudyHref }: ProjectCardProps) {
           </div>
         ) : null}
       </div>
-    </article>
+    </m.article>
   )
 }

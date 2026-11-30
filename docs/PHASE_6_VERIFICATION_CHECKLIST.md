@@ -6,24 +6,30 @@ Fill in the `Answer:` blanks below so verified facts can be promoted in `src/dat
 
 ## Status Summary (Before You Fill This Out)
 
-### 1. Already Confirmed (In `src/data/`)
-- **Positioning:** `Full Stack Developer` — `React, Next.js, TypeScript & Node.js Engineer`
+### 1. Already Confirmed & Published (In `src/data/`)
+- **Positioning:** `Full Stack Developer` — `React · Next.js · TypeScript · Node.js`
 - **Target Roles:** Full Stack, React, Next.js, Frontend, JavaScript/TypeScript Developer, Software Engineer
 - **Degree:** `B.Sc. in Computer Science`
 - **GitHub:** `https://github.com/Sumit-Sha-DEV` (`Sumit-Sha-DEV`)
-- **Work Organization:** `Build Wealth Realtors` (web development/management, CRM workflows, Google Apps Script automation)
-- **Skill Exposure List:** Populated in `src/data/skills.ts` (`React`, `Next.js`, `TypeScript`, `Node.js`, `Express.js`, `MongoDB`, `Prisma`, `Tailwind CSS`, etc.)
+- **Flagship Project:** `Build Wealth Realtors Website` (`publishable: true` with verified live URL, showcase clone URL disclosure, architecture layers, engineering decisions/challenges, and 5 `.webp` screenshots)
+- **Skill Groups:** Organized into Frontend, Backend & APIs, Database & Cloud Storage, and Build & Development Workflow (`src/data/skills.ts`)
 
-### 2. Information You Need to Provide
-- Display name, approved short intro, optional location/timezone & availability
-- Contact email, LinkedIn URL, Resume PDF/link
-- Optional education institution & graduation year
-- Build Wealth Realtors exact job title, employment type, dates, verified SWE responsibilities, deliverables, and stack
-- 2–3 curated project case studies (stack, features, architecture, role, challenges, outcomes, repo/live links, screenshots, disclosure notes)
+### 2. Remaining User Verification Items
+- Display name, approved short intro (`src/data/profile.ts`), optional location/timezone & availability
+- Direct contact email & PDF resume (`public/resume.pdf` -> `src/data/social.ts`)
+- Remaining social URLs in `src/data/social.ts`:
+  - `[x]` GitHub (`https://github.com/Sumit-Sha-DEV`)
+  - `[ ]` LinkedIn profile URL
+  - `[ ]` Instagram profile URL (if intended for public recruiter use)
+  - `[ ]` Facebook profile URL (if intended for public recruiter use)
+- Production Formspree variable: set `VITE_FORMSPREE_ENDPOINT` in `.env.local` and GitHub Actions **Variables**
+- Optional education institution & graduation year (`src/data/profile.ts`)
+- Build Wealth Realtors exact job title, employment type, dates, verified deliverables, and stack (`src/data/experience.ts`)
+- Optional additional React / Next.js / CRM case studies (`src/data/projects.ts`)
 
-### 3. Information Needing Supporting Evidence (Blocked Until Verified)
-- Reported real-estate app metrics: `31 application routes`, `42 API endpoints`, `11 backend modules`, `14,500+ lines of TypeScript` *(the app repository is not in this workspace, so these cannot be verified locally)*
-- Any quantified performance, user, or time-saved claims for jobs or projects
+### 3. Held Back Pending Evidence
+- Unverified LOC or prior rough route/endpoint estimates (`31 routes`, `42 endpoints`, `14,500+ LOC` — replaced in `projects.ts` with verified architectural facts and `33` App Router pages / `11` backend modules / `14` API route files observed in the showcase repo)
+- Quantified performance, revenue, or time-saved claims for jobs or projects
 
 ### 4. Do Not Disclose Publicly
 - Non-SWE marketing work (`Meta Ads`, `social media management`)

@@ -1,6 +1,7 @@
 import { ArrowUpRight, FolderGit2 } from 'lucide-react'
 import { ProjectCard } from '@/components/sections/ProjectCard'
 import { ActionLink } from '@/components/ui/ActionLink'
+import { Reveal } from '@/components/ui/Reveal'
 import { Section, SectionHeader } from '@/components/ui/Section'
 import type { PublicProjectCaseStudy } from '@/types/portfolio'
 
@@ -45,15 +46,17 @@ export function ProjectsSection({
       />
 
       {projects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              caseStudyHref={`#/projects/${encodeURIComponent(project.slug)}`}
-            />
-          ))}
-        </div>
+        <Reveal>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {projects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                caseStudyHref={`#/projects/${encodeURIComponent(project.slug)}`}
+              />
+            ))}
+          </div>
+        </Reveal>
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

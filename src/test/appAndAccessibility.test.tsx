@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import axe from 'axe-core'
-import { MotionConfig } from 'motion/react'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '@/App'
 import { Header } from '@/components/layout/Header'
@@ -80,8 +80,8 @@ describe('Portfolio App routing, gating, interactions, and accessibility', () =>
     expect(screen.getByRole('main')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
     expect(
-      screen.getByText('B.Sc. in Computer Science'),
-    ).toBeInTheDocument()
+      screen.getAllByText('B.Sc. in Computer Science'),
+    ).toHaveLength(2)
     expect(
       screen.getByRole('heading', {
         level: 3,
@@ -110,6 +110,12 @@ describe('Portfolio App routing, gating, interactions, and accessibility', () =>
         name: /Build Wealth Realtors homepage featuring property search bar/i,
       }),
     ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('link', {
+        name: /View Production Case Study/i,
+      }),
+    ).toHaveAttribute('href', '#/projects/build-wealth-realtors-website')
 
     // Ensure unverified data never leaks onto the page
     expect(container.textContent).not.toContain('14,500+')
@@ -155,15 +161,17 @@ describe('Portfolio App routing, gating, interactions, and accessibility', () =>
       window.dispatchEvent(new HashChangeEvent('hashchange'))
     })
 
+    await waitFor(() => {
+      expect(document.title).toBe(
+        'Full Stack Developer Portfolio | React, Next.js & TypeScript',
+      )
+    })
     expect(
       await screen.findByRole('heading', {
         level: 1,
         name: /Full Stack Developer/i,
       }),
     ).toBeInTheDocument()
-    expect(document.title).toBe(
-      'Full Stack Developer Portfolio | React, Next.js & TypeScript',
-    )
   })
 
   it('supports Escape key closing and focus restoration in mobile navigation', async () => {
@@ -222,10 +230,12 @@ describe('Portfolio App routing, gating, interactions, and accessibility', () =>
 
   it('renders flagship ProjectCard links cleanly without nested interactive elements', () => {
     const { container } = render(
-      <ProjectCard
-        project={SAMPLE_PROJECT}
-        caseStudyHref="#/projects/real-estate-portal"
-      />,
+      <LazyMotion features={domAnimation}>
+        <ProjectCard
+          project={SAMPLE_PROJECT}
+          caseStudyHref="#/projects/real-estate-portal"
+        />
+      </LazyMotion>,
     )
 
     expect(screen.getByText('Featured Project')).toBeInTheDocument()
@@ -247,21 +257,23 @@ describe('Portfolio App routing, gating, interactions, and accessibility', () =>
     empty.unmount()
 
     const { container } = render(
-      <ProjectGallery
-        projectName="Real-Estate Portal"
-        screenshots={[
-          {
-            src: '/portfolio-v2/shots/home.png',
-            alt: 'Homepage property search view',
-            caption: 'Main landing view',
-          },
-          {
-            src: '/portfolio-v2/shots/listings.png',
-            alt: 'Filtered property listings view',
-            caption: 'Listings view',
-          },
-        ]}
-      />,
+      <LazyMotion features={domAnimation}>
+        <ProjectGallery
+          projectName="Real-Estate Portal"
+          screenshots={[
+            {
+              src: '/portfolio-v2/shots/home.png',
+              alt: 'Homepage property search view',
+              caption: 'Main landing view',
+            },
+            {
+              src: '/portfolio-v2/shots/listings.png',
+              alt: 'Filtered property listings view',
+              caption: 'Listings view',
+            },
+          ]}
+        />
+      </LazyMotion>,
     )
 
     expect(screen.getByText('Main landing view')).toBeInTheDocument()

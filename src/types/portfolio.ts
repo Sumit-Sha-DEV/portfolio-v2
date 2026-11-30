@@ -159,8 +159,15 @@ export interface ProjectCaseStudySource {
   readonly publishable: boolean
 }
 
+export type SocialPlatformId =
+  | 'github'
+  | 'linkedin'
+  | 'instagram'
+  | 'facebook'
+  | 'other'
+
 export interface SocialProfileSource {
-  readonly id: 'github' | 'linkedin' | 'x' | 'other'
+  readonly id: SocialPlatformId
   readonly label: string
   readonly url: string
   readonly handle?: string
@@ -274,7 +281,7 @@ export interface PublicProjectCaseStudy {
 }
 
 export interface PublicSocialProfile {
-  readonly id: 'github' | 'linkedin' | 'x' | 'other'
+  readonly id: SocialPlatformId
   readonly label: string
   readonly url: string
   readonly handle?: string

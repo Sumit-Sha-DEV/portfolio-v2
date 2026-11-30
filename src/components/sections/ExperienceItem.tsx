@@ -11,8 +11,12 @@ export function ExperienceItem({ item }: ExperienceItemProps) {
     : null
 
   return (
-    <article className="grid grid-cols-1 gap-4 border-t border-border py-8 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-12 md:gap-8">
-      <div className="md:col-span-4">
+    <article className="relative grid grid-cols-1 gap-4 border-t border-border py-8 pl-6 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-12 md:gap-8 md:pl-8">
+      <span
+        aria-hidden="true"
+        className="absolute top-1.5 left-[-5px] size-2.5 rounded-full border-2 border-accent bg-elevated first:top-1.5"
+      />
+      <div className="min-w-0 md:col-span-4">
         <h3 className="text-lg font-semibold tracking-tight text-ink-primary">
           {item.organization}
         </h3>
@@ -31,7 +35,7 @@ export function ExperienceItem({ item }: ExperienceItemProps) {
         ) : null}
       </div>
 
-      <div className="space-y-4 md:col-span-8">
+      <div className="min-w-0 space-y-4 md:col-span-8">
         {item.summary ? (
           <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
             {item.summary}

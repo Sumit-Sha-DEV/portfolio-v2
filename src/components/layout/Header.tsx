@@ -59,12 +59,12 @@ export function Header({
           <a
             href="#top"
             onClick={closeMenu}
-            className="inline-flex min-h-11 items-center gap-2 font-semibold tracking-tight text-ink-primary transition-colors duration-150 hover:text-accent"
+            className="inline-flex min-h-11 min-w-0 items-center gap-2 font-semibold tracking-tight text-ink-primary transition-colors duration-150 hover:text-accent"
           >
-            <span className="font-mono text-xs text-accent" aria-hidden="true">
+            <span className="shrink-0 font-mono text-xs text-accent" aria-hidden="true">
               ~/
             </span>
-            <span>{brandLabel}</span>
+            <span className="truncate">{brandLabel}</span>
           </a>
 
           <nav
@@ -108,6 +108,7 @@ export function Header({
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Open resume PDF in a new tab"
                 className="ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-elevated px-3 py-1.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface"
               >
                 <FileText className="size-3.5" aria-hidden="true" />
